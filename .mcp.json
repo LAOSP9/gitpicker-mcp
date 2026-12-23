@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "gitpicker": {
+      "url": "https://gitpicker.cn/mcp",
+      "headers": {}
+    }
+  }
+}
