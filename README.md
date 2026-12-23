@@ -50,6 +50,29 @@ Works with Cursor, Trae, Claude, Cline, GPT, Copilot, and any MCP-compatible cli
 - **Read-first & safe**: no clone, no write unless you opt in with your own PAT
 - **Extras**: web UI at gitpicker.cn (search / trending / README browsing / badge API), plus `git clone https://gitpicker.cn/gh/<owner>/<repo>.git` acceleration
 
+## Authentication: Read vs Write
+
+**Read tools (no auth required)** — `search_repos`, `search_code`, `get_repo`, `list_files`, `read_file`, `get_commits`, `list_branches`, `get_issues`, `list_releases`, `create_bundle_link`, `create_release_link`, `get_download_progress`. Just add the endpoint to your client and go.
+
+**Write tools (your own GitHub PAT required)** — `create_repo`, `create_or_update_file`, `delete_repo`:
+
+- The PAT is **provided by you** in your client config (`"Authorization": "Bearer <PAT>"` header) and is **forwarded to github.com per-request only — never logged, never persisted**
+- `delete_repo` additionally requires an explicit `confirm: true` argument and refuses organization-owned repos
+- Recommended: a fine-grained PAT scoped to only the repos you need; Contents write for file operations, Administration write only if you plan to create repos
+
+## Errors & Availability
+
+- Rate limit: 60 req/min/IP — exceeding returns JSON-RPC error `-32000`
+- Unknown methods return `-32601`; malformed JSON returns `-32700`
+- Upstream GitHub failures (5xx / rate limit) surface as tool-call errors with a retry hint; trending/search data on the web tier falls back to cached snapshots during GitHub outages
+- The MCP endpoint accepts POST only — GET returns `405` by design (stateless Streamable HTTP, no SSE)
+
+## Feedback & Support
+
+- Email: **feedback@gitpicker.cn** (any mailbox, no signup needed)
+- GitHub Issues on this repo
+- Changelog: https://gitpicker.cn/changelog · MCP docs: https://gitpicker.cn/docs/mcp
+
 ## Privacy
 
 No query content stored. GitHub tokens are forwarded to github.com per-request and never persisted. Read operations never touch user credentials.
